@@ -8,6 +8,9 @@ function App() {
   const [feedback, setFeedback] = useState("");
   const [feedbackList, setFeedbackList] = useState([]);
   const [error, setError] = useState("");
+  const [currentUser, setCurrentUser] = useState("Amy");
+
+  const [showDependencyInfo, setShowDependencyInfo] = useState(true);  //A06 
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -31,7 +34,8 @@ function App() {
       id: Date.now(),
       studentName,
       course,
-      feedback
+      feedback,
+      owner: currentUser,
     };
 
     setFeedbackList([...feedbackList, newFeedback]);
@@ -43,12 +47,64 @@ function App() {
 
   };
 
+  // const handleDelete = (id) => {
+  //   const itemToDelete = feedbackList.find((item) => item.id === id);
+
+  //   if (!itemToDelete) return;
+
+  //   if (itemToDelete.owner !== currentUser) {
+  //     alert("You are not allowed to delete this feedback.");
+  //     return;
+  //   }
+
+  //   const updatedList = feedbackList.filter((item) => item.id !== id);
+  //   setFeedbackList(updatedList);
+  // };
+
+  const handleDelete = (id) => {   //New code
+    const updatedList = feedbackList.filter((item) => item.id !== id);
+    setFeedbackList(updatedList);
+  };
+
   return(
       <div className = "container">
+
+        <div className="form-group">
+          <label htmlFor="currentUser">Current User</label>
+          <select
+            id="currentUser"
+            value={currentUser}
+            onChange={(e) => setCurrentUser(e.target.value)}
+          >
+            <option value="Amy">Amy</option>
+            <option value="Sid">Sid</option>
+            <option value="John">John</option>
+          </select>
+        </div>
+
+        <p><b>Logged in as:</b> {currentUser}</p>
+
         <h1>Student Feedback App</h1>
         <p>Students can submit feedback about a course</p>
 
         {error ? <p style={{color:"red"}}>{error}</p> : null}
+
+        {showDependencyInfo && (
+          <div
+            style={{
+              backgroundColor: "#e9f5ff",
+              border: "1px solid #b6e0fe",
+              padding: "16px",
+              borderRadius: "8px",
+              marginBottom: "20px"
+            }}
+          >
+            <h3>A06: Vulnerable and Outdated Components</h3>
+            <p>This app depends on third-party npm packages.</p>
+            <p>Even if our own code is fine, an outdated dependency can create security risks.</p>
+            <p>Developers use tools like npm audit to check for known package vulnerabilities.</p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -89,7 +145,7 @@ function App() {
         </form>
 
         <div className="feedback-list">
-          <h2>Submitted Feedback</h2>
+        <h2>Submitted Feedback</h2>
           {
             feedbackList.length === 0 ? (
               <p>No Feedback Submitted</p> 
@@ -99,6 +155,16 @@ function App() {
                   <h3>{item.studentName}</h3>
                   <p><b>Course:</b> {item.course}</p>
                   <p><b>Feedback:</b> {item.feedback}</p>
+                  <div 
+                    dangerouslySetInnerHTML={{ __html: item.feedback}}
+                  />
+                  {
+                    (item.owner === currentUser) && (
+                      <>
+                        <button onClick={() => handleDelete(item.id)}>Delete</button>
+                      </>
+                    )
+                  }
                 </div>
               ))
             )
